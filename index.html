@@ -1,0 +1,1057 @@
+<!doctype html>
+<html lang="th" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เกมจับผู้กระทำผิด PDPA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        * {
+            font-family: 'Kanit', sans-serif;
+        }
+        
+        /* Animation Keyframes */
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .slide-in-up {
+            animation: slideInUp 0.6s ease-out;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.4s ease-out;
+        }
+        
+        .scale-in {
+            animation: scaleIn 0.4s ease-out;
+        }
+        
+        .shake-animation {
+            animation: shake 0.5s ease;
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        /* Character Card Styling */
+        .character-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .character-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .character-card.selected {
+            transform: scale(1.02);
+            box-shadow: 0 0 0 4px;
+        }
+        
+        .character-card.correct {
+            animation: pulse 0.6s ease;
+        }
+        
+        .character-card.wrong {
+            animation: shake 0.5s ease;
+        }
+        
+        /* Button Styling */
+        .game-btn {
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .game-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .game-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+        
+        /* Navigation Buttons */
+        #navigationButtons a, #navigationButtons button {
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        #navigationButtons a:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        #navigationButtons a:active {
+            transform: translateY(0);
+        }
+        
+        .game-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* Info Box Styling */
+        .info-box {
+            border-left: 5px solid;
+            transition: all 0.3s ease;
+        }
+        
+        /* Progress Bar */
+        .progress-bar {
+            transition: width 0.6s ease;
+        }
+        
+        /* Badge Styling */
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div id="app" class="h-full w-full overflow-auto"><!-- ====================================== --> <!-- หน้าเริ่มต้น (Start Screen) --> <!-- ====================================== -->
+   <div id="startScreen" class="min-h-full flex flex-col items-center justify-center p-6">
+    <div class="max-w-2xl w-full text-center slide-in-up"><!-- ไอคอนสืบสวน -->
+     <div class="text-8xl mb-6 pulse-animation">
+      🕵️
+     </div><!-- ชื่อเกม -->
+     <h1 id="gameTitle" class="text-4xl md:text-5xl font-bold mb-4">เกมจับผู้กระทำผิด PDPA</h1><!-- คำบรรยาย -->
+     <p id="gameSubtitle" class="text-lg md:text-xl mb-8 opacity-90">ฝึกทักษะการตรวจสอบการละเมิดกฎหมายคุ้มครองข้อมูลส่วนบุคคล</p><!-- คำอธิบายวิธีเล่น -->
+     <div class="text-left mb-8 p-6 md:p-8 rounded-3xl" id="instructionBox">
+      <h3 class="font-bold text-center mb-6 text-xl">📋 วิธีการเล่น</h3>
+      <div class="space-y-3 opacity-95">
+       <div class="flex items-start"><span class="text-2xl mr-3">1️⃣</span>
+        <p>อ่านสถานการณ์และพฤติกรรมของแต่ละตัวละคร</p>
+       </div>
+       <div class="flex items-start"><span class="text-2xl mr-3">2️⃣</span>
+        <p>คลิกเลือก<strong>เฉพาะตัวละครเดียว</strong>ที่กระทำผิด PDPA</p>
+       </div>
+       <div class="flex items-start"><span class="text-2xl mr-3">3️⃣</span>
+        <p>กดยืนยันคำตอบเมื่อแน่ใจแล้ว</p>
+       </div>
+       <div class="flex items-start"><span class="text-2xl mr-3">⚠️</span>
+        <p>หากเลือกคนที่ไม่ผิดกฎหมาย = ตอบผิดทันที!</p>
+       </div>
+      </div>
+     </div><!-- ปุ่มเริ่มเกม --> <button onclick="startGame()" id="startButton" class="game-btn w-full py-5 px-10 rounded-3xl text-xl font-semibold"> 🎮 <span id="startButtonText">เริ่มสืบสวน</span> </button>
+    </div>
+   </div><!-- ====================================== --> <!-- หน้าเล่นเกม (Game Screen) --> <!-- ====================================== -->
+   <div id="gameScreen" class="min-h-full p-4 md:p-6 hidden">
+    <div class="max-w-6xl mx-auto"><!-- Header + Progress -->
+     <div class="mb-6">
+      <div class="flex justify-between items-center mb-4">
+       <div>
+        <h2 class="text-2xl md:text-3xl font-bold">🔍 ตรวจสอบสถานการณ์</h2>
+        <p class="text-sm opacity-80 mt-1" id="caseProgress">คดีที่ 1/8</p>
+       </div>
+       <div class="text-right">
+        <p class="text-sm opacity-80">คะแนน</p>
+        <p class="text-3xl font-bold" id="scoreDisplay">0</p>
+       </div>
+      </div><!-- Progress Bar -->
+      <div class="w-full h-3 rounded-full overflow-hidden" id="progressBarBg">
+       <div id="progressBar" class="progress-bar h-full rounded-full" style="width: 12.5%;"></div>
+      </div>
+     </div><!-- สถานการณ์ (Scenario Box) -->
+     <div class="mb-8 p-6 md:p-8 rounded-3xl scale-in" id="scenarioBox">
+      <div class="flex items-start mb-4"><span class="text-3xl mr-4">📝</span>
+       <div>
+        <h3 class="text-xl md:text-2xl font-bold mb-3">สถานการณ์</h3>
+        <p class="text-base md:text-lg leading-relaxed opacity-95" id="scenarioText">ร้านค้าออนไลน์แห่งหนึ่งมีลูกค้าสั่งซื้อสินค้า...</p>
+       </div>
+      </div>
+     </div><!-- คำถาม -->
+     <div class="mb-6 text-center" id="questionBox">
+      <h3 class="text-lg md:text-xl font-semibold opacity-90">❓ ใครเป็นผู้กระทำผิด PDPA? (เลือกเพียง 1 คน)</h3>
+     </div><!-- ตัวละคร (Characters Grid) -->
+     <div id="charactersContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 mb-8"><!-- Character cards will be dynamically generated -->
+     </div><!-- ปุ่มยืนยัน -->
+     <div id="submitButtonContainer" class="text-center mb-8"><button onclick="submitAnswer()" id="submitButton" class="game-btn py-4 px-10 rounded-2xl text-lg font-semibold" disabled> ✅ <span id="submitButtonText">ยืนยันคำตอบ</span> </button>
+     </div><!-- Result Section (ซ่อนไว้ก่อน) -->
+     <div id="resultSection" class="hidden fade-in"><!-- ผลลัพธ์ -->
+      <div class="info-box rounded-3xl p-6 md:p-8 mb-6" id="resultBox">
+       <div class="flex items-start">
+        <div class="text-5xl mr-5" id="resultIcon">
+         ✅
+        </div>
+        <div class="flex-1">
+         <h3 class="text-2xl font-bold mb-3" id="resultTitle">คำตอบถูกต้อง!</h3>
+         <div id="resultDetails" class="space-y-3 opacity-95"><!-- Details will be inserted here -->
+         </div>
+        </div>
+       </div>
+      </div><!-- Knowledge Box -->
+      <div class="info-box rounded-3xl p-6 md:p-8 mb-8" id="knowledgeBox">
+       <div class="flex items-start mb-4"><span class="text-4xl mr-4">💡</span>
+        <h4 class="text-xl font-bold">ความรู้เกี่ยวกับ PDPA</h4>
+       </div>
+       <p class="leading-relaxed opacity-95 text-base md:text-lg" id="knowledgeText">ความรู้จะแสดงที่นี่...</p>
+      </div><!-- ปุ่มไปต่อ -->
+      <div class="text-center"><button onclick="nextCase()" class="game-btn py-4 px-10 rounded-2xl text-lg font-semibold" id="nextButton"> ➡️ <span id="nextButtonText">สถานการณ์ถัดไป</span> </button>
+      </div>
+     </div>
+    </div>
+   </div><!-- ====================================== --> <!-- หน้าสรุปผล (Summary Screen) --> <!-- ====================================== -->
+   <div id="summaryScreen" class="min-h-full flex flex-col items-center justify-center p-6 hidden">
+    <div class="max-w-2xl w-full text-center scale-in"><!-- ไอคอนผลลัพธ์ -->
+     <div class="text-8xl mb-6" id="summaryIcon">
+      🎉
+     </div><!-- คะแนน -->
+     <h2 class="text-4xl md:text-5xl font-bold mb-4">การสืบสวนเสร็จสิ้น!</h2>
+     <p class="text-xl mb-3 opacity-90">คะแนนของคุณ</p>
+     <p class="text-6xl font-bold mb-8" id="finalScore">7/8</p><!-- ข้อความสรุป -->
+     <div class="p-8 rounded-3xl mb-8" id="summaryMessage">
+      <p class="text-2xl font-bold mb-3" id="summaryTitle">เยี่ยมยอด!</p>
+      <p class="text-lg opacity-95" id="summaryText">คุณมีความเข้าใจหลักการคุ้มครองข้อมูลส่วนบุคคลเป็นอย่างดี</p>
+     </div><!-- ปุ่มเล่นใหม่ -->
+     <button onclick="restartGame()" class="game-btn w-full py-5 px-10 rounded-3xl text-xl font-semibold" id="restartButton"> 🔄 <span id="restartButtonText">สืบสวนใหม่</span> </button>
+    </div>
+   </div>
+   <!-- Navigation Buttons -->
+   <div class="mt-8 pb-6" id="navigationButtons">
+    <div class="max-w-6xl mx-auto px-4">
+     <div class="flex justify-center gap-4 flex-wrap">
+    <a href="index1.html" class="px-6 py-2 rounded-lg font-semibold transition-all hover:scale-105 active:scale-95 shadow-md" style="background: var(--primary-color, #3B82F6); color: white; text-decoration: none; display: inline-block;">
+     ← ก่อนหน้า
+    </a>
+      <a href="index2.html" class="px-6 py-2 rounded-lg font-semibold transition-all hover:scale-105 active:scale-95 shadow-md" style="background: var(--primary-color, #3B82F6); color: white; text-decoration: none; display: inline-block;">
+       ถัดไป →
+      </a>
+      </button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+        // ======================================================
+        // ส่วนที่ 1: ข้อมูลสถานการณ์ (Scenarios Data)
+        // ======================================================
+        
+        /**
+         * โครงสร้างข้อมูลแต่ละสถานการณ์:
+         * - scenario: คำอธิบายสถานการณ์
+         * - characters: อาร์เรย์ของตัวละคร แต่ละคนประกอบด้วย
+         *   - name: ชื่อตัวละคร
+         *   - icon: อิโมจิแทนตัวละคร
+         *   - behavior: พฤติกรรมของตัวละคร
+         *   - isViolator: true = ผิด PDPA (มีเพียง 1 คนต่อสถานการณ์), false = ไม่ผิด
+         *   - reason: เหตุผลว่าทำไมผิดหรือไม่ผิด
+         * - knowledge: ความรู้ PDPA ที่เกี่ยวข้อง
+         */
+        
+        const scenariosData = [
+            {
+                scenario: "ร้านค้าออนไลน์แห่งหนึ่งมีลูกค้าสั่งซื้อสินค้า มีพนักงาน 4 คน ท��หน้าที่ต่างกันในการจัดการข้อมูลลูกค้า",
+                characters: [
+                    {
+                        name: "พนักงานขาย A",
+                        icon: "👨‍💼",
+                        behavior: "เก็บข้อมูลชื่อ-ที่อยู่ของลูกค้าเพื่อจัดส่งสินค้า และแจ้งนโยบายความเป็นส่วนตัวให้ลูกค้าทราบก่อนเก็บข้อมูล",
+                        isViolator: false,
+                        reason: "ไม่ผิด PDPA เพราะเก็บข้อมูลตามวัตถุประสงค์ที่ชัดเจน (จัดส่งสินค้า) และแจ้งนโยบายให้ลูกค้าทราบ"
+                    },
+                    {
+                        name: "พนักงานจัดส่ง B",
+                        icon: "🚚",
+                        behavior: "เห็นว่าลูกค้าคนหนึ่งมีเบอร์โทรศัพท์สวย จึงถ่ายรูปหน้าจอข้อมูลลูกค้าแล้วโพสต์ลงกลุ่มไลน์ส่วนตัว พร้อมเขียนว่า 'เบอร์สวยจัง'",
+                        isViolator: true,
+                        reason: "ผิด PDPA เพราะนำข้อมูลส่วนบุคคล (เบอร์โทรศัพท์) ไปใช้นอกวัตถุประสงค์ และเปิดเผยโดยไม่ได้รับความยินยอมจากเจ้าของข้อมูล"
+                    },
+                    {
+                        name: "พนักงานบัญชี C",
+                        icon: "👩‍💻",
+                        behavior: "เก็บข้อมูลการชำระเงินของลูกค้าไว้ในระบบที่มีการเข้ารหัสและกำหนดส���ทธิ์การเข้าถึง เก็บไว้เฉพาะระยะเวลาที่กฎหมายกำหนด",
+                        isViolator: false,
+                        reason: "ไม่ผิด PDPA เพราะมีมาตรการรักษาความปลอดภัยที่เหมาะสม และเก็บข้อมูลตามระยะเวลาที่จำเป็น"
+                    },
+                    {
+                        name: "เจ้าของร้าน D",
+                        icon: "👔",
+                        behavior: "ตรวจสอบยอดขายและข้อมูลสินค้าที่ขายดีเพื่อวางแผนสต็อกสินค้า โดยไม่เข้าถึงข้อมูลส่วนตัวของลูกค้า",
+                        isViolator: false,
+                        reason: "ไม่ผิด PDPA เพ��าะใช้เฉพาะข้อมูลทางธุรกิจที่จำเป็น ไม่ได้เข้าถึงข้อมูลส่วนบุคคลของลูกค้าโดยไม่จำเป็น"
+                    }
+                ],
+                knowledge: "หลักการสำคัญของ PDPA คือ ข้อมูลส่วนบุคคลต้องถูกเก็บรวบรวมและใช้งานเฉพาะ 'วัตถุประสงค์ที่ชอบด้วยกฎหมาย' เท่านั้น และต้องได้รับ 'ความยินยอม' จากเจ้าของข้อมูล การนำข้อมูลไปใช้นอกวัตถุประสงค์ หรือเปิดเผยโดยไม่ได้รับอนุญาต ถือเป็นการละเมิด PDPA"
+            },
+            {
+                scenario: "โรงเรียนแห่งหนึ่งจัดกิจกรรมกีฬาสี มีบุคลากรหลายคนเกี่ยวข้องกับการถ่ายภาพและเผยแพร่ข้อมูลนักเรียน",
+                characters: [
+                    {
+                        name: "ครูประจำชั้น A",
+                        icon: "👨‍🏫",
+                        behavior: "ถ่ายรูปนักเรียนในชั้นของตนระหว่างแข่งกีฬา แล้วโพสต์ลงเฟซบุ๊กส่วนตัวพร้อมแท็กชื่อเต็มของนักเรียนทุกคน โดยไม่ได้ขออนุญาต",
+                        isViolator: true,
+                        reason: "ผิด PDPA เพราะเผยแพร่ภาพและข้อมูลส่วนบุคคล (ชื่อ-นามสกุล) ของนักเรียนโดยไม่ได้รับความยินยอมจากผู้ปกครอง"
+                    },
+                    {
+                        name: "ครูประชาสัมพันธ์ B",
+                        icon: "📸",
+                        behavior: "ถ่ายภาพบรรยากาศกิจกรรมเป็นภาพกลุ่มใหญ่ที่มองไม่เห็นใบหน้าชัดเจน เผยแพร่บนเว็บไซต์โรงเรียนตามนโยบายที่แจ้งผู้ปกครองไว้แล้ว",
+                        isViolator: false,
+                        reason: "ไม่ผิด PDPA เพราะเป็นภาพกลุ่มที่ไม่สามารถระบุตัวบุคคลได้ชัดเจน และมีการแจ้งนโยบาลไว้ล่วงหน้า"
+                    },
+                    {
+                        name: "ผู้ปกครอง C",
+                        icon: "👪",
+                        behavior: "ถ่ายรูปบุตรหลานของตนเองระหว่างแข่งขัน แล้วโพสต์ลงโซเชียลมีเดียส่วนตัว",
+                        isViolator: false,
+                        reason: "ไม่ผิด PDPA เพราะเป็นผู้ปกครองที่มีอำนาจปกครองบุตรของตนเอง สามารถเผยแพร่ภาพได้"
+                    }
+                ],
+                knowledge: "การเผยแพร่ภาพและข้อมูลของ 'เด็กและเยาวชน' ต้องได้รับความยินยอมจาก 'ผู้ปกครอง' เสมอ เพราะเด็กยังไม่มีอำนาจตัดสินใจเ็นที่ การเผยแพร่โดยครูหรือบุคคลภายนอกโดยไม่ได้รับอนุญาตถือเป็นการละเมิด แม้จะมีเจตนาดี"
+            },
+            {
+                scenario: "คลินิกเสริมความงามแห่งหนึ่งมีลูกค้ามาใช้บริการ มีพนักงาน 3 คนจัดการข้อมูลและภาพถ่าย",
+                characters: [
+                    {
+                        name: "พยาบาล A",
+                        icon: "👩‍⚕️",
+                        behavior: "บันทึกประวัติการรักษาและภาพก่อน-หลังของลูกค้าไว้ในระบบคลินิก เพื่อใช้ติดตามผลการรักษาและระบบรักษาความปลอดภัยที่ดี",
+                        isViolator: false,
+                        reason: "ไม่ผิด PDPA เพราะเก็บข้อมูลตามวัตถุประสงค์ที่ชอบด้วยกฎหมาย และมีมาตรการรักษาความปลอดภัย"
+                    },
+                    {
+                        name: "ช่างภาพ B",
+                        icon: "📷",
+                        behavior: "ถ่ายภาพก่อน-หลังการทำหัตถการของลูกค้า แล้วนำไปลงโซเชียลมีเดียของคลินิกเพื่อโฆษณา โดยไม่ได้ขออนุญาตจากลูกค้า",
+                        isViolator: true,
+                        reason: "ผิด PDPA เพราะนำภาพของลูกค้า (ข้อมูลส่วนบุคคล) ไปใช้เพื่อการโฆษณา (นอกวัตถุประสงค์เดิม) โดยไม่ได้รับความยินยอม"
+                    },
+                    {
+                        name: "เจ้าของคลินิก C",
+                        icon: "💼",
+                        behavior: "ขอความยินยอมจากลูกค้าเป็นลายลักษณ์อักษรก่อนนำภาพไปใช้ในการโฆษณา และให้ลูกค้าสามารถเพิกถอนได้ทุกเมื่อ",
+                        isViolator: false,
+                        reason: "ไม่ผิด PDPA เพราะได้รับความยินยอมอย่างชัดเจนจากเจ้าของข้อมูล และเปิดโอกาสให้เพิกถอนได้"
+                    }
+                ],
+                knowledge: "การนำข้อมูลหรือภาพของบุคคลไปใช้เพื่อ 'การโฆษณาหรือการตลาด' ต้องได้รับ 'ความยินยอมโดยชัดแจ้ง' เสมอ แม้ว่าข้อมูลนั้นจะถูกเก็บไว้อย่างถูกต้องตามวัตถุประสงค์เดิม แต่การนำไปใช้ในวัตถุประสงค์ใหม่ต้องขออนุญาตใหม่"
+            },
+            {
+                scenario: "บริษัทเทคโนโลยีแห่งหนึ่งพัฒนาแอปพลิเคชัน มีทีมงาน 4 คนรับผิดชอบด้านต่างๆ",
+                characters: [
+                    {
+                        name: "โปรแกรมเมอร์ A",
+                        icon: "👨‍💻",
+                        behavior: "ออกแบบระบบให้เก็บข้อมูลผู้ใช้แบบเข้ารหัส และให้ผู้ใช้สามารถลบข้อมูลของตนเองได้ทุกเมื่อ",
+                        isViolator: false,
+                        reason: "ไม่ผิด PDPA เพราะมีมาตรการรักษาความปลอดภัย และให้สิทธิ์เจ้าของข้อมูลในการลบข้อมูล"
+                    },
+                    {
+                        name: "นักการตลาด B",
+                        icon: "📊",
+                        behavior: "ใช้ข้อมูลพฤติกรรมของผู้ใช้ที่เก็บจากแอปมาวิเคราะห์และปรับแต่งการตลาด โดยผู้ใช้ได้ยินยอมตอนสมัครสมาชิก",
+                        isViolator: false,
+                        reason: "ไม่ผิด PDPA เพราะได้รับความยินยอมจากผู้ใช้ และใช้ข้อมูลตามวัตถุประสงค์ที่แจ้งไว้"
+                    },
+                    {
+                        name: "ฝ่ายขาย C",
+                        icon: "💰",
+                        behavior: "ขายฐานข้อมูลผู้ใช้แอปพร้อมอีเมลและเบอร์โทรให้บริษัทพันธมิตร เพื่อให้พันธมิตรส่งโฆษณาไปหา โดยไม่แจ้งผู้ใช้",
+                        isViolator: true,
+                        reason: "ผิด PDPA เพราะเปิดเผยข้อมูลส่วนบุคคลให้บุคคลที่สามโดยไม่ได้รับความยินยอม และนำไปใช้นอกวัตถุประสงค์"
+                    },
+                    {
+                        name: "ฝ่าย IT D",
+                        icon: "🔒",
+                        behavior: "เก็บ log การใช้งานของผู้ใช้ไว้ 30 วันเพื่อตรวจสอบความผิดปกติของระบบ แล้วลบทิ้งอัตโนมัติ",
+                        isViolator: false,
+                        reason: "ไม่ผิด PDPA เพราะเก็บข้อมูลเพื่อความมั่นคงปลอดภัยของระบบ (ฐานทางกฎหมาย) และเก็บไว้เท่าที่จำเป็น"
+                    }
+                ],
+                knowledge: "การ 'โอนหรือเปิดเผย' ข้อมูลส่วนบุคคลให้แก่บุคคลที่สาม (Third Party) ต้องได้รับความยินยอมจากเจ้าของข้อมูลเสมอ ไม่ว่าจะเป็นการขาย แบ่งปัน หรือแลกเปลี่ยนข้อมูล นอกจากมีฐานทางกฎหมายที่ชัดเจน"
+            },
+            {
+                scenario: "สำนักงานทนายความแห่งหนึ่งมีลูกความมาใช้บริการ มีบุคลากร 3 คนจัดการเอกสารและข้อมูล",
+                characters: [
+                    {
+                        name: "ทนายความ A",
+                        icon: "⚖️",
+                        behavior: "เก็บรักษาเอกสารความลับของลูกความไว้ในตู้เซฟที่มีระบบล็อค และไม่เปิดเผยให้ใครยกเว้นทีมงานที่เกี่ยวข้องกับคดีเท่านั้น",
+                        isViolator: false,
+                        reason: "ไม่ผิด PDPA เพราะมีมาตรการรักษาความลับที่เหมาะสม และเปิดเผยเฉพาะผู้ที่จำเป็นต้องรู้"
+                    },
+                    {
+                        name: "เลขานุการ B",
+                        icon: "📋",
+                        behavior: "คุยกับเพื่อนส่วนตัวเกี่ยวกับคดีที่กำลังดำเนินการ พร้อมบอกชื่อลูกความและรายละเอียดเรื่องราว",
+                        isViolator: true,
+                        reason: "ผิด PDPA เพราะเปิดเผยข้อมูลส่วนบุคคลและข้อมูลความลับของลูกความให้บุคคลภายนอกโดยไม่มีฐานทางกฎหมาย"
+                    },
+                    {
+                        name: "ทนายความ C",
+                        icon: "👔",
+                        behavior: "ส่งเอกสารคดีทางอีเมลให้ลูกความโดยใช้ระบบเข้ารหัส และใช้ email ที่ได้รับการยืนยันตัวตนจากลูกความเท่านั้น",
+                        isViolator: false,
+                        reason: "ไม่ผิด PDPA เพราะมีการรักษาความปลอดภัยในการส่งข้อมูลที่เหมาะสม และยืนยันผู้รับข้อมูล"
+                    }
+                ],
+                knowledge: "บุคคลที่ 'มีหน้าที่เก็บรักษาความลับตามกฎหมาย' เช่น ทนายความ แพทย์ นักจิตวิทยา ต้องรักษาข้อมูลของผู้ใช้บริการอย่างเข้มงวด การเปิดเผยข้อมูลโดยไม่มีเหตุผลสมควรถือเป็นการละเมิดทั้งจรรยาบรรณและกฎหมาย PDPA"
+            },
+            {
+                scenario: "โรงพยาบาลแห่งหนึ่งมีผู้ป่วยเข้ารับการรักษา มีบุคลากร 4 คนเกี่ยวข้องกับข้อมูลผู้ป่วย",
+                characters: [
+                    {
+                        name: "แพทย์ผู้รักษา A",
+                        icon: "👨‍⚕️",
+                        behavior: "บันทึกอาการและประวัติการรักษาของผู้ป่วยในระบบโรงพยาบาล และปรึกษากับแพทย์เฉพาะทางเพื่อวางแผนการรักษา",
+                        isViolator: false,
+                        reason: "ไม่ผิด PDPA เพราะเป็นการใช้ข้อมูลเพื่อการรักษาพยาบาล (ฐนทางกฎหมาย) และเปิดเผยเฉพาะผู้ที่เกี่ยวข้องกับการรักษา"
+                    },
+                    {
+                        name: "พยาบาล B",
+                        icon: "👩‍⚕️",
+                        behavior: "ดูแลผู้ป่วยตามคำสั่งแพทย์ และบันทึกข้อมูลการดูแลในระบบที่มีการจำกัดสิทธิ์การเข้าถึง",
+                        isViolator: false,
+                        reason: "ไม่ผิด PDPA เพราะทำหน้าที่ตามวิชาชีพ และระบบมีการรักษาความปลอดภัยที่เหมาะสม"
+                    },
+                    {
+                        name: "เจ้าหน้าที่ประชสัมพันธ์ C",
+                        icon: "📢",
+                        behavior: "ถ่ายภาพผู้ป่วยที่หายดีแล้วพร้อมแพทย์ เพื่อโพสต์ประชาสัมพันธ์โรงพยาบาล โดยได้รับการลงนามยินยอมจากผู้ป่วยก่อนเผยแพร่",
+                        isViolator: false,
+                        reason: "ไม่ผิด PDPA เพราะได้รับความยินยอมอย่างชัดแจ้งจากผู้ป่วยก่อนนำภาพไปเผยแพร่"
+                    },
+                    {
+                        name: "เจ้าหน้าที่รักษาความปลอดภัย D",
+                        icon: "🔐",
+                        behavior: "ดูข้อมูลในระบบผู้ป่วยของคนรู้จัก เพราะอยากรู้ว่าเป็นโรคอะไร แม้ไม่เกี่ยวข้องกับหน้าที่",
+                        isViolator: true,
+                        reason: "ผิด PDPA เพราะเข้าถึงข้อมูลส่วนบุคคลโดยไม่มีเหตุผลสมควรและไม่เกี่ยวข้องกับหน้าที่ ถือเป็นการละเมิดสิทธิ์ความเป็นส่วนตัว"
+                    }
+                ],
+                knowledge: "แม้ว่าบุคคลจะมีสิทธิ์เข้าถึงระบบข้อมูล แต่ต้อง 'เข้าถึงเฉพาะข้อมูลที่จำเป็นต่อหน้าที่เท่านั้น' การเข้าถึงข้อมูลโดยไม่มีเหตุผลสมควร ถือเป็นการละเมิด PDPA แม้จะไม่ได้นำข้อมูลไปใช้หรือเปิดเผยก็ตาม"
+            },
+            {
+                scenario: "ธนาคารแห่งหนึ่งมีลูกค้ามาใช้บริการ มีพนักงาน 3 คนจัดการข้อมูลทางการเงิน",
+                characters: [
+                    {
+                        name: "เจ้าหน้าที่ธนาคาร A",
+                        icon: "🏦",
+                        behavior: "เก็บรวบรวมบัตรประชาชนและข้อมูลการเงินของลูกค้าตามที่กฎหมายกำหนด และเก็บรักษาไว้ในระบบที่ปลอดภัยตามมาตรฐาน",
+                        isViolator: false,
+                        reason: "ไม่ผิด PDPA เพราะเก็บข้อมูลตามหน้าที่ที่กฎหมายกำหนด (ฐานทางกฎหมา) และมีมาตรการรักษาความปลอดภัย"
+                    },
+                    {
+                        name: "เจ้าหน้าที่สินเชื่อ B",
+                        icon: "💳",
+                        behavior: "ส่งข้อมูลเครดิตของลูกค้าให้บริษัทประเมินเครดิตภายนอก เพื่อประกอบการพิจารณาสินเชื่อ โดยลูกค้าได้ลงนามยินยอมไว้ตอนสมัคร",
+                        isViolator: false,
+                        reason: "ไม่ผิด PDPA เพราะได้รับความยินยอมจากลูกค้า และเป็นการส่งข้อมูลที่จำเป็นต่อการให้บริการ"
+                    },
+                    {
+                        name: "เจ้าหน้าที่ Call Center C",
+                        icon: "📞",
+                        behavior: "เห็นว่าลูกค้ารายหนึ่งเป็นเพื่อนของก่า จึงบอกเพื่อนคนอื่นว่า 'เพื่อนเรามียอดเงินในบัญชีเยอะมากเลย'",
+                        isViolator: true,
+                        reason: "ผิด PDPA เพราะเปิดเผยข้อมูลทางการเงิน (ข้อมูลอ่อนไหว) ของลูกค้าให้บุคคลภายนอกโดยไม่มีอำนาจ ถือเป็นการละเมิดความลับทางการเงิน"
+                    }
+                ],
+                knowledge: "'ข้อมูลอ่อนไหว' (Sensitive Data) เช่น ข้อมูลทางการเงิน ข้อมูลสุขภาพ ข้อมูลชีวภาพ จำเป็นต้องได้รับการคุ้มครองเป็นพิเศษ การเปิดเผยข้อมูลเหล่านี้โดยไม่ได้รับอนุญาตอาจก่อให้เกิดความเสียหายร้ายแรงแก่เจ้าของข้อมูล"
+            },
+            {
+                scenario: "บริษัทจัดหางานแห่งหนึ่งรับสมัครพนักงาน มีผู้รับผิ��ชอบ 4 คนจัดการข้อมูลผู้สมัคร",
+                characters: [
+                    {
+                        name: "HR Manager A",
+                        icon: "👔",
+                        behavior: "เก็บรวบรวมประวัติการทำงานและการศึกษาของผู้สมัคร และแจ้งนโยบายการเก็บข้อมูลชัดเจนตอนรับสมัคร รวมถึงระยะเ���ลาที่จะเก็บข้อมูล",
+                        isViolator: false,
+                        reason: "ไม่ผิด PDPA เพราะเก็บข้อมูลตามวัตถุประสงค์ที่ชัดเจน (คัดเลือกพนักงาน) และแจ้งนโยบายให้ทราบ"
+                    },
+                    {
+                        name: "เจ้าหน้าที่สรรหา B",
+                        icon: "📝",
+                        behavior: "ทำลายประวัติผู้สมัครที่ไม่ผ่านการคัดเลือกทันทีหลังประกาศผล เพื่อไม่ให้ข้อมูลถูกเก็บไว้เกินความจำเป็น",
+                        isViolator: false,
+                        reason: "ไม่ผิด PDPA เพราะปฏิบัติตามหลักการ 'เก็บข้อมูลเท่าที่จำเป็น' และทำลายเมื่อหมดวัตถุประสงค์"
+                    },
+                    {
+                        name: "ผู้จัดการฝ่ายขาย C",
+                        icon: "💼",
+                        behavior: "เห็นว่าผู้ส���ัครคนหนึ่งเคยทำงานที่บริษัทคู่แข่ง จึงโทรไปขอข้อมูลเพิ่ม���ติมจากบริษัทเดิม โดยไม่ได้บอกผู้สมัคร",
+                        isViolator: true,
+                        reason: "ผิด PDPA เพราะเปิดเผยข้อมูลการสมัครงาน (ข้อมูลส่วนบุคคล) ให้บุคคลภายนอกโดยไม่ได้รับความยินยอมจากผู้สมัคร"
+                    },
+                    {
+                        name: "เจ้าหน้าที่ IT D",
+                        icon: "💻",
+                        behavior: "จัดทำระบบฐานข้อมูลผู้สมัครที่มีการเข้ารหัส และให้เฉพาะฝ่���ย HR เข้าถึง��ด้ มีการสำรองข้อมูลอย่างปลอดภัย",
+                        isViolator: false,
+                        reason: "ไม่ผิด PDPA เพราะจัดให้มีมาตรการรักษาความปลอดภัยที่เหมาะสมและจำกัดการเข้าถึงข้อมูล"
+                    }
+                ],
+                knowledge: "หลักการ 'จำกัดวัตถุประสงค์' (Purpose Limitation) และ 'เก็บข้อมูลเท่าที่จำเป็น' (Data Minimization) เป็นหลักสำคัญของ PDPA ข้อมูลที่เก็บต้องเกี่ยวข้องกับวัตถุประสงค์ และเมื่อหมดวัตถุประสงค์แล้วควรทำลายข้อมูล"
+            }
+        ];
+        
+        // ======================================================
+        // ส่วนที่ 2: ตัวแปร��ถานะเกม (Game State Variables)
+        // ======================================================
+        
+        let currentCaseIndex = 0;          // สถานการณ์ปัจจุบัน
+        let score = 0;                     // คะแนน
+        let totalCases = scenariosData.length;  // จำนวนสถานการณ์ทั้งหมด
+        let selectedCharacter = null;       // ตัวละครที่ผู้เล่นเลือก (เลือกได้แค่ 1 คน)
+        
+        // ======================================================
+        // ส่วนที่ 3: ฟังก์ชันหลักของเกม (Game Functions)
+        // ======================================================
+        
+        /**
+         * ฟังก์ชันเริ่มเก��
+         */
+        function startGame() {
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('gameScreen').classList.remove('hidden');
+            document.getElementById('summaryScreen').classList.add('hidden');
+            
+            currentCaseIndex = 0;
+            score = 0;
+            
+            updateScore();
+            loadCase();
+        }
+        
+        /**
+         * ฟังก์ชันโหลดสถานการณ์
+         */
+        function loadCase() {
+            // รีเซ็ต��ถานะ
+            selectedCharacter = null;
+            document.getElementById('resultSection').classList.add('hidden');
+            document.getElementById('submitButtonContainer').classList.remove('hidden');
+            
+            const caseData = scenariosData[currentCaseIndex];
+            
+            // อัพเดทข้อความสถานการณ์
+            document.getElementById('scenarioText').textContent = caseData.scenario;
+            
+            // อ��พเดทความคืบหน้า
+            document.getElementById('caseProgress').textContent = 
+                `คดีที่ ${currentCaseIndex + 1}/${totalCases}`;
+            
+            // อัพเดท Progress Bar
+            const progress = ((currentCaseIndex + 1) / totalCases) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+            
+            // สร้างการ์ดตัวละคร
+            renderCharacters(caseData.characters);
+            
+            // ปิดปุ่มยืนยัน
+            document.getElementById('submitButton').disabled = true;
+        }
+        
+        /**
+         * ฟังก์ชันสร้างการ์ดตัวละคร
+         */
+        function renderCharacters(characters) {
+            const container = document.getElementById('charactersContainer');
+            container.innerHTML = '';
+            
+            characters.forEach((char, index) => {
+                const card = document.createElement('div');
+                card.className = 'character-card p-6 rounded-3xl cursor-pointer';
+                card.id = `character-${index}`;
+                card.onclick = () => toggleCharacter(index);
+                
+                card.innerHTML = `
+                    <div class="flex items-start mb-4">
+                        <div class="text-5xl mr-4">${char.icon}</div>
+                        <div class="flex-1">
+                            <h4 class="text-xl font-bold mb-2">${char.name}</h4>
+                        </div>
+                    </div>
+                    <p class="opacity-90 leading-relaxed">${char.behavior}</p>
+                `;
+                
+                container.appendChild(card);
+            });
+            
+            // อัพเดทสีการ์ด
+            updateCardStyles();
+        }
+        
+        /**
+         * ฟังก์ชันเลือก/ยกเลิกตัวละคร (เลือกได้แค่ 1 คน)
+         */
+        function toggleCharacter(index) {
+            // ถ้าคลิกตัวเดิม = ยกเลิก
+            if (selectedCharacter === index) {
+                selectedCharacter = null;
+            } else {
+                // เลือกตัวใหม่
+                selectedCharacter = index;
+            }
+            
+            // อัพเดทการ์ดทั้งหมด
+            const caseData = scenariosData[currentCaseIndex];
+            caseData.characters.forEach((char, i) => {
+                const card = document.getElementById(`character-${i}`);
+                if (i === selectedCharacter) {
+                    card.classList.add('selected');
+                } else {
+                    card.classList.remove('selected');
+                }
+            });
+            
+            // เปิด/ปิดปุ่มยืนยัน
+            document.getElementById('submitButton').disabled = selectedCharacter === null;
+            
+            updateCardStyles();
+        }
+        
+        /**
+         * ฟังก์ชันตรวจคำตอบ
+         */
+        function submitAnswer() {
+            const caseData = scenariosData[currentCaseIndex];
+            
+            // หาตัวละครที่ผิดจริง (มีแค่ 1 คน)
+            let actualViolatorIndex = -1;
+            caseData.characters.forEach((char, index) => {
+                if (char.isViolator) {
+                    actualViolatorIndex = index;
+                }
+            });
+            
+            // ตรวจสอบคำตอบ
+            const isCorrect = selectedCharacter === actualViolatorIndex;
+            
+            // ซ่อนปุ่มยืนยัน
+            document.getElementById('submitButtonContainer').classList.add('hidden');
+            
+            // แสดงผลลัพธ์
+            displayResult(isCorrect, caseData, actualViolatorIndex);
+            
+            // อัพเดท��ะแนน
+            if (isCorrect) {
+                score++;
+                updateScore();
+            }
+            
+            // แสดงภาพรวมการ์ด
+            highlightCards(actualViolatorIndex, selectedCharacter);
+        }
+        
+        /**
+         * ฟังก์ชันแสดงผลการ์ด (ถูก/ผ��ด)
+         */
+        function highlightCards(actualViolatorIndex, selectedIndex) {
+            const caseData = scenariosData[currentCaseIndex];
+            
+            caseData.characters.forEach((char, index) => {
+                const card = document.getElementById(`character-${index}`);
+                card.onclick = null; // ปิดการคลิก
+                
+                if (index === actualViolatorIndex) {
+                    // คนที่ผิดจริง
+                    if (selectedIndex === index) {
+                        // เลือกถูก
+                        card.classList.add('correct');
+                    }
+                } else {
+                    // คนที่ไม่ผิด
+                    if (selectedIndex === index) {
+                        // เลือกผิด
+                        card.classList.add('wrong');
+                    }
+                }
+            });
+        }
+        
+        /**
+         * ฟังก์ชันแสดงผลลัพธ์
+         */
+        function displayResult(isCorrect, caseData, actualViolatorIndex) {
+            const resultSection = document.getElementById('resultSection');
+            resultSection.classList.remove('hidden');
+            
+            const resultBox = document.getElementById('resultBox');
+            const resultIcon = document.getElementById('resultIcon');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultDetails = document.getElementById('resultDetails');
+            const knowledgeText = document.getElementById('knowledgeText');
+            
+            if (isCorrect) {
+                // ตอบถูก
+                resultIcon.textContent = '✅';
+                resultTitle.textContent = 'ถูกต้อง! คุณจับผู้ละเมิดได้';
+                resultBox.style.borderColor = '#10b981';
+                resultBox.style.background = 'rgba(16, 185, 129, 0.1)';
+            } else {
+                // ตอบผิด
+                resultIcon.textContent = '❌';
+                resultTitle.textContent = 'ผิด! คุณเลือกผิดคน';
+                resultBox.style.borderColor = '#ef4444';
+                resultBox.style.background = 'rgba(239, 68, 68, 0.1)';
+            }
+            
+            // สร้างรายละเอียดผลลัพธ์
+            let detailsHTML = '<div class="space-y-4">';
+            
+            detailsHTML += '<div class="font-semibold text-lg mb-3">📋 รายละเอียดแต่ละคน:</div>';
+            
+            // แสดงทุกคนพร้อมรายละเอียด
+            caseData.characters.forEach((char, index) => {
+                const isViolator = index === actualViolatorIndex;
+                const borderColor = isViolator ? '#ef4444' : '#10b981';
+                const bgColor = isViolator ? 'rgba(239, 68, 68, 0.1)' : 'rgba(16, 185, 129, 0.1)';
+                const statusIcon = isViolator ? '❌' : '✅';
+                const statusText = isViolator ? 'ผิด PDPA' : 'ไม่ผิด PDPA';
+                
+                detailsHTML += `
+                    <div class="p-5 rounded-2xl mb-3" style="background: ${bgColor}; border-left: 5px solid ${borderColor};">
+                        <div class="flex items-start justify-between mb-3">
+                            <div class="flex items-center">
+                                <span class="text-3xl mr-3">${char.icon}</span>
+                                <div>
+                                    <div class="font-bold text-lg">${char.name}</div>
+                                    <div class="badge mt-1" style="background: ${borderColor}; color: white;">
+                                        ${statusIcon} ${statusText}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <div class="font-semibold text-sm opacity-75 mb-1">พฤติกรรม:</div>
+                            <div class="text-sm opacity-90 leading-relaxed">${char.behavior}</div>
+                        </div>
+                        <div class="mt-3 pt-3" style="border-top: 1px solid rgba(255,255,255,0.1);">
+                            <div class="font-semibold text-sm opacity-75 mb-1">เหตุผล:</div>
+                            <div class="text-sm opacity-95 leading-relaxed font-medium">${char.reason}</div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            detailsHTML += '</div>';
+            resultDetails.innerHTML = detailsHTML;
+            
+            // แสดงความรู้
+            knowledgeText.textContent = caseData.knowledge;
+        }
+        
+        /**
+         * ฟังก์ชันไปสถานการณ์ถัดไป
+         */
+        function nextCase() {
+            currentCaseIndex++;
+            
+            if (currentCaseIndex >= totalCases) {
+                showSummary();
+            } else {
+                loadCase();
+            }
+        }
+        
+        /**
+         * ฟังก์ชันอัพเดทคะแนน
+         */
+        function updateScore() {
+            document.getElementById('scoreDisplay').textContent = score;
+        }
+        
+        /**
+         * ฟังก์ชันแสดงหน้าสรุปผล
+         */
+        function showSummary() {
+            document.getElementById('gameScreen').classList.add('hidden');
+            document.getElementById('summaryScreen').classList.remove('hidden');
+            
+            const percentage = (score / totalCases) * 100;
+            
+            document.getElementById('finalScore').textContent = `${score}/${totalCases}`;
+            
+            const summaryIcon = document.getElementById('summaryIcon');
+            const summaryTitle = document.getElementById('summaryTitle');
+            const summaryText = document.getElementById('summaryText');
+            
+            if (percentage === 100) {
+                summaryIcon.textContent = '🏆';
+                summaryTitle.textContent = 'นักสืบระดับเซียน!';
+                summaryText.textContent = 'คุณเข้าใจหลักการคุ้มครองข้อมูลส่วนบุคคลอย่างสมบูรณ์แบบ!';
+            } else if (percentage >= 75) {
+                summaryIcon.textContent = '🎖️';
+                summaryTitle.textContent = 'เยี่ยมมาก!';
+                summaryText.textContent = 'คุณมีความเข้าใจหลักการ PDPA เป็นอย่างดี สามารถตรวจจับการละเมิดได้แม่นยำ';
+            } else if (percentage >= 50) {
+                summaryIcon.textContent = '👍';
+                summaryTitle.textContent = 'ด��!';
+                summaryText.textContent = 'คุณมีพื้นฐานความรู้ที่ดี ลองเล่นอีกครั้งเพื่อเพิ่มความแม่นยำ';
+            } else if (percentage >= 25) {
+                summaryIcon.textContent = '📚';
+                summaryTitle.textContent = 'ต้องศึกษาเพิ่มเติม';
+                summaryText.textContent = 'ลองอ่านความรู้ในแต่ละสถานการณ์อย่างละเอียด แล้วลองใหม่อีกครั้ง';
+            } else {
+                summaryIcon.textContent = '💪';
+                summaryTitle.textContent = 'ลองใหม่อีกครั้ง';
+                summaryText.textContent = 'อย่าท้อใจ! PDPA อาจดูซับซ้อน แต่ลองเล่นและเรียนรู้ไปพร้อมกัน';
+            }
+        }
+        
+        /**
+         * ฟังก์ชันเริ่มเกมใหม่
+         */
+        function restartGame() {
+            document.getElementById('summaryScreen').classList.add('hidden');
+            document.getElementById('startScreen').classList.remove('hidden');
+        }
+        
+        /**
+         * ฟังก์ชันอัพเดทสีการ์ด
+         */
+        function updateCardStyles() {
+            const cards = document.querySelectorAll('.character-card');
+            cards.forEach((card, index) => {
+                if (selectedCharacter === index) {
+                    card.style.borderColor = config.primary_action_color || defaultConfig.primary_action_color;
+                    card.style.boxShadow = `0 0 0 4px ${config.primary_action_color || defaultConfig.primary_action_color}`;
+                } else {
+                    card.style.borderColor = 'transparent';
+                    card.style.boxShadow = '0 4px 6px rgba(0, 0, 0, 0.1)';
+                }
+            });
+        }
+        
+        // ======================================================
+        // ส่วนที่ 4: Config และ Element SDK
+        // ======================================================
+        
+        const defaultConfig = {
+            game_title: "เกมจับผู้กระทำผิด PDPA",
+            game_subtitle: "ฝึกทักษะการตรวจสอบการละเมิดกฎหมายคุ้มครองข้���มูลส่วนบุคคล",
+            start_button: "เริ่มสืบสวน",
+            submit_button: "ยืนยันคำตอบ",
+            next_button: "สถานการณ์ถัดไป",
+            restart_button: "สืบสวนใหม่",
+            background_color: "#0a0e27",
+            surface_color: "#1a1f3a",
+            text_color: "#e2e8f0",
+            primary_action_color: "#6366f1",
+            secondary_action_color: "#8b5cf6",
+            font_family: "Kanit",
+            font_size: 16
+        };
+        
+        let config = { ...defaultConfig };
+        
+        /**
+         * ฟังก์ชันอัพเดท UI ตาม Config
+         */
+        async function onConfigChange(cfg) {
+            config = { ...defaultConfig, ...cfg };
+            
+            const fontFamily = config.font_family || defaultConfig.font_family;
+            const fontSize = config.font_size || defaultConfig.font_size;
+            const baseFontStack = "'Kanit', sans-serif";
+            
+            // พื้นหลังหลัก
+            document.getElementById('app').style.background = config.background_color;
+            document.body.style.fontFamily = `${fontFamily}, ${baseFontStack}`;
+            
+            // หน้าเริ่มต้น
+            document.getElementById('startScreen').style.color = config.text_color;
+            document.getElementById('gameTitle').textContent = config.game_title;
+            document.getElementById('gameTitle').style.fontSize = `${fontSize * 2.5}px`;
+            document.getElementById('gameSubtitle').textContent = config.game_subtitle;
+            document.getElementById('gameSubtitle').style.fontSize = `${fontSize * 1.125}px`;
+            
+            const instructionBox = document.getElementById('instructionBox');
+            instructionBox.style.background = config.surface_color;
+            instructionBox.style.color = config.text_color;
+            
+            const startButton = document.getElementById('startButton');
+            startButton.style.background = config.primary_action_color;
+            startButton.style.color = '#ffffff';
+            document.getElementById('startButtonText').textContent = config.start_button;
+            
+            // หน้าเล่นเกม
+            document.getElementById('gameScreen').style.color = config.text_color;
+            
+            const progressBarBg = document.getElementById('progressBarBg');
+            progressBarBg.style.background = config.surface_color;
+            
+            const progressBar = document.getElementById('progressBar');
+            progressBar.style.background = config.primary_action_color;
+            
+            const scenarioBox = document.getElementById('scenarioBox');
+            scenarioBox.style.background = config.surface_color;
+            scenarioBox.style.color = config.text_color;
+            
+            const questionBox = document.getElementById('questionBox');
+            questionBox.style.color = config.text_color;
+            
+            // การ์ดตัวละคร
+            const cards = document.querySelectorAll('.character-card');
+            cards.forEach(card => {
+                card.style.background = config.surface_color;
+                card.style.color = config.text_color;
+            });
+            
+            const submitButton = document.getElementById('submitButton');
+            submitButton.style.background = config.primary_action_color;
+            submitButton.style.color = '#ffffff';
+            document.getElementById('submitButtonText').textContent = config.submit_button;
+            
+            const knowledgeBox = document.getElementById('knowledgeBox');
+            knowledgeBox.style.background = `linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1))`;
+            knowledgeBox.style.borderColor = config.secondary_action_color;
+            knowledgeBox.style.color = config.text_color;
+            
+            const nextButton = document.getElementById('nextButton');
+            nextButton.style.background = config.primary_action_color;
+            nextButton.style.color = '#ffffff';
+            document.getElementById('nextButtonText').textContent = config.next_button;
+            
+            // หน้าสรุปผล
+            document.getElementById('summaryScreen').style.color = config.text_color;
+            
+            const summaryMessage = document.getElementById('summaryMessage');
+            summaryMessage.style.background = config.surface_color;
+            
+            const restartButton = document.getElementById('restartButton');
+            restartButton.style.background = config.primary_action_color;
+            restartButton.style.color = '#ffffff';
+            document.getElementById('restartButtonText').textContent = config.restart_button;
+            
+            // อัพเดทการ์ดถ้ามีการเลือกอยู่
+            updateCardStyles();
+        }
+        
+        function mapToCapabilities(cfg) {
+            return {
+                recolorables: [
+                    {
+                        get: () => cfg.background_color || defaultConfig.background_color,
+                        set: (value) => {
+                            config.background_color = value;
+                            window.elementSdk.setConfig({ background_color: value });
+                        }
+                    },
+                    {
+                        get: () => cfg.surface_color || defaultConfig.surface_color,
+                        set: (value) => {
+                            config.surface_color = value;
+                            window.elementSdk.setConfig({ surface_color: value });
+                        }
+                    },
+                    {
+                        get: () => cfg.text_color || defaultConfig.text_color,
+                        set: (value) => {
+                            config.text_color = value;
+                            window.elementSdk.setConfig({ text_color: value });
+                        }
+                    },
+                    {
+                        get: () => cfg.primary_action_color || defaultConfig.primary_action_color,
+                        set: (value) => {
+                            config.primary_action_color = value;
+                            window.elementSdk.setConfig({ primary_action_color: value });
+                        }
+                    },
+                    {
+                        get: () => cfg.secondary_action_color || defaultConfig.secondary_action_color,
+                        set: (value) => {
+                            config.secondary_action_color = value;
+                            window.elementSdk.setConfig({ secondary_action_color: value });
+                        }
+                    }
+                ],
+                borderables: [],
+                fontEditable: {
+                    get: () => cfg.font_family || defaultConfig.font_family,
+                    set: (value) => {
+                        config.font_family = value;
+                        window.elementSdk.setConfig({ font_family: value });
+                    }
+                },
+                fontSizeable: {
+                    get: () => cfg.font_size || defaultConfig.font_size,
+                    set: (value) => {
+                        config.font_size = value;
+                        window.elementSdk.setConfig({ font_size: value });
+                    }
+                }
+            };
+        }
+        
+        function mapToEditPanelValues(cfg) {
+            return new Map([
+                ["game_title", cfg.game_title || defaultConfig.game_title],
+                ["game_subtitle", cfg.game_subtitle || defaultConfig.game_subtitle],
+                ["start_button", cfg.start_button || defaultConfig.start_button],
+                ["submit_button", cfg.submit_button || defaultConfig.submit_button],
+                ["next_button", cfg.next_button || defaultConfig.next_button],
+                ["restart_button", cfg.restart_button || defaultConfig.restart_button]
+            ]);
+        }
+        
+        // Initialize SDK
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig,
+                onConfigChange,
+                mapToCapabilities,
+                mapToEditPanelValues
+            });
+        } else {
+            onConfigChange(defaultConfig);
+        }
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c574605f0dda1ba',t:'MTc2OTY3NDQ0MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
